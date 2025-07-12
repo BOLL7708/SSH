@@ -1,0 +1,6 @@
+[submodule "src/DenoUtils"]
+	path = src/DenoUtils
+	url = https://github.com/BOLL7708/DenoUtils.git
+[submodule "src/SharedUtils"]
+	path = src/SharedUtils
+	url = https://github.com/BOLL7708/SharedUtils.git
