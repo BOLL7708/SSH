@@ -33,7 +33,7 @@ const downloadStatus = await DepotDownloader.download(appId, (text) => {
 console.log(cyan('=== DD: DONE ==='))
 
 try {
-    const soundtrack = AppInfo.parse(downloadStatus.appInfoPath)
+    const soundtrack = AppInfo.parse(downloadStatus)
     console.log(soundtrack)
 } catch (e) {
     console.error(e)

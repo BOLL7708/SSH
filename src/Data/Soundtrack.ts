@@ -6,15 +6,15 @@ import Disc from './Disc.ts'
 import Track from './Track.ts'
 
 export default class Soundtrack {
-    constructor(data: object) {
-        const appinfo = data.KeyValues?.appinfo
+    constructor(appInfoData: object, manifestData: object[]) {
+        const appinfo = appInfoData.KeyValues?.appinfo
         if (appinfo === undefined) return
 
         // CatalogNumber
         if (this.catalogNumber.length == 0) this.catalogNumber = appinfo.appid ?? ''
 
         // AlbumVersion
-        this.albumVersion = data.ChangeNumber?.toString() ?? ''
+        this.albumVersion = appInfoData.ChangeNumber?.toString() ?? ''
 
         //region Config
         this.installDir = appinfo.config?.installdir ?? '' // TODO: Should be redundant when using DD
@@ -107,7 +107,22 @@ export default class Soundtrack {
             ?? appinfo.albummetadata?.cdn_assets?.album_cover
             ?? ''
 
-        // region Tracks
+        // region Depots
+        for (const [id, depot] of Object.entries(appinfo.depots ?? {})) {
+            if (!isNaN(ValueUtils.ensureInt(id, NaN))) {
+                const newDepot = new Depot()
+                newDepot.id = id
+                newDepot.gid = depot.manifests?.public?.gid ?? ''
+                newDepot.hd = depot.config?.highqualityaudio == '1'
+                this.depots.push(newDepot)
+            }
+        }
+        for(const data of manifestData) {
+        }
+
+        // endregion
+
+        // region Discs & Tracks
         i = 0
         while (true) {
             const track = appinfo.albummetadata?.tracks?.[i]
@@ -150,18 +165,6 @@ export default class Soundtrack {
                 ?? track.originalname
                 ?? ''
             disc.tracks.push(newTrack)
-        }
-        // endregion
-
-        // region Depots
-        for (const [id, depot] of Object.entries(appinfo.depots ?? {})) {
-            if (!isNaN(ValueUtils.ensureInt(id, NaN))) {
-                const newDepot = new Depot()
-                newDepot.id = id
-                newDepot.gid = depot.manifests?.public?.gid ?? ''
-                newDepot.hd = depot.config?.highqualityaudio == '1'
-                this.depots.push(newDepot)
-            }
         }
         // endregion
     }
